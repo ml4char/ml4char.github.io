@@ -1,0 +1,442 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>ML4MoleculeCharacterization | A reading group at MIT</title>
+    <meta
+      name="description"
+      content="An MIT reading group on how machine learning connects experimental measurements to molecular structure, dynamics and function."
+    />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="ML4MoleculeCharacterization" />
+    <meta property="og:title" content="Machine learning for molecular characterization" />
+    <meta
+      property="og:description"
+      content="We discuss how machine learning connects experimental measurements to molecular structure, dynamics and function. MIT, spring 2027."
+    />
+    <meta property="og:image" content="https://ml4char.github.io/assets/preview.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta
+      property="og:image:alt"
+      content="ML4Char at MIT, Spring 2027. Caffeine and its experimental carbon-13 NMR spectrum."
+    />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="theme-color" content="#faf9f5" />
+    <link rel="icon" href="assets/mark.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="style.css" />
+    <noscript>
+      <style>
+        .view,
+        .examples,
+        #data,
+        .trace,
+        .filters,
+        #credits,
+        .menu,
+        .gesture {
+          display: none !important;
+        }
+        .scene {
+          aspect-ratio: 1.65;
+        }
+        .structure {
+          inset: 0 8%;
+        }
+        .caption a {
+          text-decoration: underline;
+          font-size: 14px;
+        }
+      </style>
+    </noscript>
+    <script defer src="compounds.js"></script>
+    <script defer src="signals.js"></script>
+    <script defer src="geometry.js"></script>
+    <script defer src="viewer.js"></script>
+    <script defer src="site.js"></script>
+  </head>
+  <body id="top">
+    <svg style="display: none" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+      <symbol id="out" viewBox="0 0 24 24"><path d="M5 19 19 5M6 5h13v13" /></symbol>
+      <symbol id="down" viewBox="0 0 24 24"><path d="M12 3v17m-7-7 7 7 7-7" /></symbol>
+      <symbol id="arr" viewBox="0 0 24 24"><path d="M3 12h18m-8-8 8 8-8 8" /></symbol>
+      <symbol id="mail" viewBox="0 0 24 24">
+        <rect x="2" y="4" width="20" height="16" rx="2" />
+        <path d="m3 6 9 7 9-7" />
+      </symbol>
+      <symbol id="x" viewBox="0 0 24 24"><path d="m5 5 14 14M5 19 19 5" /></symbol>
+      <symbol id="info" viewBox="0 0 24 24">
+        <circle cx="12" cy="12" r="9" />
+        <path d="M12 11v5m0-9v.5" />
+      </symbol>
+    </svg>
+    <a class="skip" href="#main">Skip to content</a>
+    <header>
+      <div class="wrap bar">
+        <a class="brand" href="#top" aria-label="ML4Char home"
+          ><img width="46" height="38" src="assets/mark.svg" alt="" />ML4Char</a
+        >
+        <nav id="nav" aria-label="Main">
+          <a href="#readings">Reading list</a><a href="#meetings">Meetings</a
+          ><a href="#organizers">Organizers</a>
+        </nav>
+        <a class="contact" href="mailto:liuhx25@mit.edu" data-mail="contact"
+          >Contact <svg aria-hidden="true"><use href="#out" /></svg
+        ></a>
+        <button class="menu" aria-label="Menu" aria-controls="nav" aria-expanded="false">
+          <span></span><span></span>
+        </button>
+      </div>
+    </header>
+    <main id="main">
+      <section class="wrap hero" aria-labelledby="headline">
+        <div class="intro">
+          <div class="eyebrow">
+            <span class="line"></span> MIT reading group <span class="slash">/</span> Spring 2027
+          </div>
+          <h1 id="headline">Machine learning<br />for molecular<br />characterization</h1>
+          <p>
+            We read papers on how machine learning connects experimental measurements to molecular
+            structure, dynamics and function.
+          </p>
+          <div class="actions">
+            <a
+              class="primary"
+              href="mailto:liuhx25@mit.edu?subject=Joining%20ML4Char"
+              data-mail="join"
+              >Join the group <svg aria-hidden="true"><use href="#arr" /></svg
+            ></a>
+            <a class="textlink" href="#readings"
+              >Browse papers <svg aria-hidden="true"><use href="#down" /></svg
+            ></a>
+          </div>
+        </div>
+        <figure class="plate" aria-label="Molecular characterization examples">
+          <div class="scene">
+            <div class="plate-field" aria-hidden="true"></div>
+            <div class="examples" role="group" aria-label="Choose a characterization example">
+              <button
+                aria-pressed="true"
+                data-example="0"
+                title="Caffeine · Carbon-13 NMR"
+                aria-label="¹³C NMR of caffeine"
+              >
+                ¹³C NMR
+              </button>
+              <button
+                aria-pressed="false"
+                data-example="1"
+                title="Aspirin · Powder X-ray diffraction"
+                aria-label="PXRD of aspirin, simulated"
+              >
+                PXRD
+              </button>
+              <button
+                aria-pressed="false"
+                data-example="2"
+                title="Quercetin · Tandem mass spectrometry"
+                aria-label="MS/MS of quercetin"
+              >
+                MS/MS
+              </button>
+            </div>
+            <div class="structure">
+              <canvas id="rotate" hidden aria-hidden="true"></canvas>
+              <img
+                class="model"
+                id="model"
+                fetchpriority="high"
+                alt="Computed ball-and-stick model of caffeine"
+                src="assets/figures/caffeine.webp"
+              />
+              <img
+                class="model"
+                id="skeletal"
+                alt="Caffeine skeletal formula"
+                src="assets/figures/caffeine.svg"
+                hidden
+              />
+            </div>
+
+            <div class="view" role="group" aria-label="Structure view">
+              <button aria-pressed="true" data-dim="3D">3D</button
+              ><button aria-pressed="false" data-dim="2D">2D</button>
+            </div>
+
+            <div class="trace">
+              <svg id="plot" role="img" aria-label="Carbon-13 NMR spectrum of caffeine"></svg>
+              <span class="hoverread" hidden></span>
+            </div>
+          </div>
+          <figcaption>
+            <div class="caption">
+              <div aria-live="polite" aria-atomic="true" id="caption">
+                <strong>Caffeine</strong><span>C₈H₁₀N₄O₂</span>
+              </div>
+              <noscript
+                ><a href="https://bmrb.io/metabolomics/mol_summary/show_data.php?id=bmse000206"
+                  >NMR record</a
+                ></noscript
+              >
+              <button id="data" aria-label="View NMR data and source">
+                Peak data <svg aria-hidden="true"><use href="#info" /></svg>
+              </button>
+            </div>
+            <span class="gesture" aria-hidden="true">
+              <svg viewBox="0 0 24 24">
+                <path
+                  d="M5 6c-2 1-3 2.3-3 4 0 3.6 4.8 6 10 6h3m-3-3 3 3-3 3m7-13c2 1 3 2.3 3 4 0 1.5-1 2.8-3 4"
+                />
+                <circle cx="12" cy="7" r="3" />
+              </svg>
+              Drag to rotate
+            </span>
+            <button id="reset" hidden>Reset view</button>
+          </figcaption>
+        </figure>
+      </section>
+      <section class="reading" id="readings" aria-labelledby="reading-title">
+        <div class="wrap">
+          <div class="sectionbar">
+            <h2 id="reading-title">Reading list</h2>
+            <div class="filters" role="group" aria-label="Filter papers by topic">
+              <button aria-pressed="true" data-topic="all">All papers</button>
+              <button aria-pressed="false" data-topic="spectra">Spectra</button
+              ><button aria-pressed="false" data-topic="imaging">Imaging</button
+              ><button aria-pressed="false" data-topic="xrd">Diffraction</button
+              ><button aria-pressed="false" data-topic="multi">Multimodal</button
+              ><button aria-pressed="false" data-topic="auto">Automation</button>
+            </div>
+          </div>
+          <div class="sr" id="result" role="status"></div>
+          <div class="papers">
+            <article data-topics="imaging">
+              <img alt="" width="164" height="112" src="assets/figures/fret.svg" />
+              <div>
+                <p class="byline">Simon Wanninger et al. <i></i> Nature Communications 2023</p>
+                <h3>
+                  <a href="https://doi.org/10.1038/s41467-023-42272-9"
+                    >Deep-LASI: deep-learning assisted, single-molecule imaging analysis of
+                    multi-color DNA origami structures</a
+                  >
+                </h3>
+                <p>How can a model tell a change in molecular shape from a dye blinking off?</p>
+              </div>
+            </article>
+            <article data-topics="xrd">
+              <img loading="lazy" alt="" width="164" height="112" src="assets/figures/xrd.svg" />
+              <div>
+                <p class="byline">Gabe Guo et al. <i></i> Nature Materials 2025</p>
+                <h3>
+                  <a href="https://doi.org/10.1038/s41563-025-02220-y"
+                    >Ab initio structure solutions from nanocrystalline powder diffraction data via
+                    diffusion models</a
+                  >
+                </h3>
+                <p>How many crystal structures could fit the same broadened diffraction peaks?</p>
+              </div>
+            </article>
+            <article data-topics="spectra multi">
+              <img loading="lazy" alt="" width="164" height="112" src="assets/figures/multi.svg" />
+              <div>
+                <p class="byline">Adrian Mirza et al. <i></i> Nature Communications 2026</p>
+                <h3>
+                  <a href="https://doi.org/10.1038/s41467-026-73846-y"
+                    >End-to-end multimodal structure elucidation from raw spectra combining
+                    contrastive learning and evolutionary algorithms</a
+                  >
+                </h3>
+                <p>
+                  When NMR and mass spectra favor different candidates, how much can we trust the
+                  combined score?
+                </p>
+              </div>
+            </article>
+            <article data-topics="spectra">
+              <img alt="" width="164" height="112" src="assets/figures/mass.svg" />
+              <div>
+                <p class="byline">Roman Bushuiev et al. <i></i> NeurIPS 2024</p>
+                <h3>
+                  <a
+                    href="https://proceedings.neurips.cc/paper_files/paper/2024/hash/c6c31413d5c53b7d1c343c1498734b0f-Abstract-Datasets_and_Benchmarks_Track.html"
+                    >MassSpecGym: A benchmark for the discovery and identification of molecules</a
+                  >
+                </h3>
+                <p>
+                  What happens when the test molecule has no close relatives in the training set?
+                </p>
+              </div>
+            </article>
+            <article data-topics="spectra">
+              <img loading="lazy" alt="" width="164" height="112" src="assets/figures/ir.svg" />
+              <div>
+                <p class="byline">Marvin Alberts et al. <i></i> Communications Chemistry 2024</p>
+                <h3>
+                  <a href="https://doi.org/10.1038/s42004-024-01341-w"
+                    >Leveraging infrared spectroscopy for automated structure elucidation</a
+                  >
+                </h3>
+                <p>
+                  When the model gets the scaffold right, which parts of the molecule does it still
+                  miss?
+                </p>
+              </div>
+            </article>
+            <article data-topics="spectra">
+              <img loading="lazy" alt="" width="164" height="112" src="assets/figures/nmr.svg" />
+              <div>
+                <p class="byline">Yongqi Jin et al. <i></i> Nature Communications 2026</p>
+                <h3>
+                  <a href="https://doi.org/10.1038/s41467-026-71315-0"
+                    >NMR-Solver: automated structure elucidation via large-scale spectral matching
+                    and physics-guided fragment optimization</a
+                  >
+                </h3>
+                <p>
+                  If two isomers fit the proton spectrum, which carbon shifts would distinguish
+                  them?
+                </p>
+              </div>
+            </article>
+            <article data-topics="spectra multi auto">
+              <img loading="lazy" alt="" width="164" height="112" src="assets/figures/lab.svg" />
+              <div>
+                <p class="byline">Tianwei Dai et al. <i></i> Nature 2024</p>
+                <h3>
+                  <a href="https://doi.org/10.1038/s41586-024-08173-7"
+                    >Autonomous mobile robots for exploratory synthetic chemistry</a
+                  >
+                </h3>
+                <p>
+                  If UPLC-MS suggests a new product but the NMR is inconclusive, what should the
+                  robot do next?
+                </p>
+              </div>
+            </article>
+          </div>
+          <div class="reading-end">
+            <button class="textlink" id="more" hidden>
+              Show all seven papers <svg aria-hidden="true"><use href="#down" /></svg>
+            </button>
+            <a
+              class="textlink"
+              href="mailto:liuhx25@mit.edu?subject=Paper%20for%20ML4Char"
+              data-mail="paper"
+              >Suggest a paper <svg aria-hidden="true"><use href="#out" /></svg
+            ></a>
+          </div>
+        </div>
+      </section>
+      <section class="wrap meetings" id="meetings" aria-labelledby="meeting-title">
+        <div>
+          <h2 id="meeting-title">Spring meetings</h2>
+          <div class="term">January to May 2027</div>
+        </div>
+        <div class="meet-copy">
+          <p class="lead">
+            We plan to meet every other week at MIT and on Zoom. Each session starts with a
+            30-minute talk on one paper, followed by 15 minutes of discussion.
+          </p>
+          <p>
+            We bring together students who build models and students who run experiments. We might
+            compare two ways of measuring how fast a molecule changes shape, or ask which
+            measurement would distinguish two crystal forms of the same compound.
+          </p>
+          <p>We’ll post the first dates here. Write to us if you’d like to present a paper.</p>
+          <a
+            class="primary"
+            data-mail="join"
+            href="mailto:liuhx25@mit.edu?subject=ML4Char%20meeting%20dates"
+            >Request meeting dates <svg aria-hidden="true"><use href="#mail" /></svg
+          ></a>
+        </div>
+      </section>
+      <section class="organizers wrap" id="organizers" aria-labelledby="organizer-title">
+        <h2 id="organizer-title">Organizers</h2>
+        <div class="people">
+          <a
+            href="https://mlederbauer.com/"
+            class="person magdalena-lederbauer"
+          >
+            <div class="portrait">
+              <img
+                width="900"
+                height="675"
+                loading="lazy"
+                alt=""
+                src="assets/people/magdalena-lederbauer.jpg"
+              />
+            </div>
+            <div>
+              <span
+                >Magdalena Lederbauer <svg aria-hidden="true"><use href="#out" /></svg
+              ></span>
+              MIT · ChemE-CSE
+            </div> </a
+          ><a href="https://www.linkedin.com/in/nofit-segal/" class="person nofit-segal">
+            <div class="portrait">
+              <img
+                width="1200"
+                height="1200"
+                loading="lazy"
+                alt=""
+                src="assets/people/nofit-segal.webp"
+              />
+            </div>
+            <div>
+              <span
+                >Nofit Segal <svg aria-hidden="true"><use href="#out" /></svg
+              ></span>
+              MIT · DMSE-CSE
+            </div> </a
+          ><a href="https://harrylaucngd.github.io/" class="person hongxuan-liu">
+            <div class="portrait">
+              <img
+                width="800"
+                height="800"
+                loading="lazy"
+                alt=""
+                src="assets/people/hongxuan-liu.jpg"
+              />
+            </div>
+            <div>
+              <span
+                >Hongxuan Liu <svg aria-hidden="true"><use href="#out" /></svg
+              ></span>
+              MIT · ChemE-CSE
+            </div>
+          </a>
+        </div>
+      </section>
+    </main>
+    <footer>
+      <div class="wrap">
+        <div>
+          <a href="#top" class="brand"
+            ><img alt="" width="42" height="34" src="assets/mark.svg" />ML4Char</a
+          >
+          <p>
+            ML4MoleculeCharacterization is supported by the
+            <a href="https://computing.mit.edu/">MIT Schwarzman College of Computing</a> through its
+            Graduate Student AI+Discovery Working Groups program.
+          </p>
+        </div>
+        <div class="footlinks">
+          <button id="credits">Data credits</button
+          ><a href="https://web.mit.edu/accessibility/">Accessibility</a
+          ><a href="#top">Back to top ↑</a>
+        </div>
+      </div>
+    </footer>
+    <dialog id="modal" aria-labelledby="title">
+      <div class="modal-inner">
+        <button id="close" aria-label="Close window">
+          <svg aria-hidden="true"><use href="#x" /></svg>
+        </button>
+        <h2 id="title"></h2>
+        <div id="body"></div>
+      </div>
+    </dialog>
+  </body>
+</html>
